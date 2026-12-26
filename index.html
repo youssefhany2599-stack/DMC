@@ -75,7 +75,7 @@
     <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span class="todayDate">27 December, 2026</span></small></div>
     <div class="filterwrap">
       <button class="f" id="fb">▽ <span data-i18n="filter">Filter</span> ⌄</button>
-      <div id="fpanel">
+      <div id="fpanel" class="fpanel">
         <label data-i18n="id">ID</label>
         <input id="fid" data-i18n-placeholder="id" placeholder="ID">
         <label data-i18n="coupon">Coupon</label>
@@ -143,49 +143,46 @@
   </header>
   <div class="bar">
     <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="points" data-i18n="points">Points</a> &gt; <b>CIB Points</b></h2>
+    <button class="dl" id="pdl" aria-label="Download">⤓</button>
   </div>
   <div class="hero">
     <div><img src="images/cib-circle.png" alt=""></div>
     <div><b>CIB Points</b><br>Commercial International Bank</div>
   </div>
-
-  <div class="wizardwrap">
-    <div class="steps">
-      <div class="step on" data-step="1"><span>1</span><small data-i18n="stepMobile">Mobile Number</small></div>
-      <div class="step" data-step="2"><span>2</span><small data-i18n="stepAmount">Redeem Amount</small></div>
-      <div class="step" data-step="3"><span>3</span><small data-i18n="stepOtp">Verification</small></div>
-      <div class="step" data-step="4"><span>4</span><small data-i18n="stepResult">Result</small></div>
-    </div>
-
-    <div class="card-wiz">
-      <div class="pane on" id="pane1">
-        <label for="pmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
-        <input id="pmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
-        <button class="blue wide" id="pverify" disabled data-i18n="verify">Verify</button>
-      </div>
-
-      <div class="pane" id="pane2">
-        <div class="walletinfo"><span data-i18n="walletFor">Wallet for</span> <b id="pmobileShow"></b></div>
-        <label for="pamount"><span data-i18n="redeemAmount">Redemption Amount (EGP)</span><em>*</em></label>
-        <input id="pamount" inputmode="numeric" autocomplete="off" placeholder="1,000.00">
-        <button class="blue wide" id="pgetcode" disabled data-i18n="getCode">Get Verification Code</button>
-      </div>
-
-      <div class="pane" id="pane3">
-        <label data-i18n="otpCode">Verification Code</label>
-        <input id="potp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
-        <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="ptimer">00:54</b></p>
-        <button class="blue wide" id="pconfirm" disabled data-i18n="verifyRedeem">Verify &amp; Redeem</button>
-      </div>
-
-      <div class="pane" id="pane4">
-        <div class="check">✓</div>
-        <p class="resultTitle" data-i18n="resultSuccess">Redemption completed successfully</p>
-        <div class="resultRow"><span data-i18n="txNumber">Transaction Number</span><b id="ptx"></b></div>
-        <div class="resultRow"><span data-i18n="redeemedAmount">Redeemed Amount</span><b id="pamt"></b></div>
-        <button class="outline wide" id="pnew" data-i18n="newRedemption">New Redemption</button>
+  <div class="tb">
+    <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span class="todayDate">27 December, 2026</span></small></div>
+    <div class="filterwrap">
+      <button class="f" id="pfb">▽ <span data-i18n="filter">Filter</span> ⌄</button>
+      <div id="pfpanel" class="fpanel">
+        <label data-i18n="txNumber">Transaction Number</label>
+        <input id="pfid" data-i18n-placeholder="txNumber" placeholder="Transaction Number">
+        <label data-i18n="walletCode">Wallet Code</label>
+        <input id="pfwallet" data-i18n-placeholder="walletCode" placeholder="Wallet Code">
+        <label data-i18n="mobileNumber">Mobile Number</label>
+        <input id="pfmobile" data-i18n-placeholder="mobileNumber" placeholder="Mobile Number">
+        <label data-i18n="date">Date</label>
+        <div class="daterow">
+          <input type="date" id="pfstart">
+          <span>→</span>
+          <input type="date" id="pfend">
+        </div>
+        <div class="facts">
+          <button class="blue" id="pfsearch" data-i18n="search">Search</button>
+          <button class="outline" id="pfclear" data-i18n="clear">Clear</button>
+        </div>
       </div>
     </div>
+    <button class="blue" id="popen" data-i18n="redeem">Redeem</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr>
+        <th data-i18n="id">ID</th><th data-i18n="walletCol">WALLET CODE</th><th data-i18n="created">CREATED</th><th data-i18n="mobile">MOBILE</th><th data-i18n="status">STATUS</th><th data-i18n="value">VALUE</th>
+      </tr></thead>
+      <tbody id="prows">
+        <tr id="pemptyRow"><td colspan="6" class="empty" data-i18n="noTransactions">No transactions yet</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -219,6 +216,38 @@
   </div>
 
   <p id="msg"></p>
+</dialog>
+
+<!-- ===================== POINTS REDEEM DIALOG ===================== -->
+<dialog id="pdg">
+  <button class="x" aria-label="Close">×</button>
+
+  <div class="pane on" id="ppane1">
+    <h2 data-i18n="redeem">Redeem</h2>
+    <label for="pmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
+    <input id="pmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
+    <label for="pwallet"><span data-i18n="walletCode">Wallet Code</span><em>*</em></label>
+    <input id="pwallet" inputmode="numeric" autocomplete="off" data-i18n-placeholder="walletHint" placeholder="Enter wallet code (e.g. 1111111)">
+    <label for="pamount"><span data-i18n="redeemAmount">Redemption Amount (EGP)</span><em>*</em></label>
+    <input id="pamount" class="cp" inputmode="decimal" autocomplete="off" placeholder="1,000.00">
+    <div class="act">
+      <button id="preset" class="outline" data-i18n="reset">Reset</button>
+      <button class="blue" id="pgetcode" disabled data-i18n="getCode">Get Verification Code</button>
+    </div>
+  </div>
+
+  <div class="pane" id="ppane2">
+    <h2 data-i18n="redeem">Redeem</h2>
+    <label for="potp"><span data-i18n="otpCode">Verification Code</span><em>*</em></label>
+    <input id="potp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
+    <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="ptimer">00:54</b></p>
+    <div class="act">
+      <button id="pback" class="outline" data-i18n="back">Back</button>
+      <button class="blue" id="pconfirm" disabled data-i18n="verifyPoints">Verify &amp; Redeem</button>
+    </div>
+  </div>
+
+  <p id="pmsg"></p>
 </dialog>
 
 <script src="script.js"></script>
