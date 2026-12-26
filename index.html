@@ -19,7 +19,7 @@
   <h1 data-i18n="welcome">Welcome to DMC</h1>
   <p data-i18n="chooseInterface">Please choose the interface you want to operate Now</p>
   <div class="cards">
-    <button class="card">
+    <button class="card" data-go="points">
       <svg width="116" height="116" viewBox="0 0 116 116" fill="none" stroke="#003087" stroke-linejoin="round" stroke-width="6"><circle cx="58" cy="58" r="53"/><circle cx="58" cy="58" r="39"/><path d="M39 72L35 50l12 7 11-15 11 15 12-7-4 22z"/></svg>
       <span data-i18n="points">Points</span>
     </button>
@@ -30,6 +30,7 @@
   </div>
 </section>
 
+<!-- ===================== VOUCHERS ===================== -->
 <section id="vouchers">
   <header>
     <img src="images/logo-blue.png" alt="Dsquares" width="180">
@@ -46,15 +47,15 @@
     <input class="search" id="s" data-i18n-placeholder="searchByName" placeholder="Search by name..">
   </div>
   <div class="panel">
-    <button class="prog" data-go="ahly">
-      <img src="images/nbe.png" alt="">
-      Alahly Points
-      <small>National Bank of Egypt</small>
+    <button class="prog" data-go="cib-vouchers">
+      <img src="images/cib-tile.png" alt="">
+      قسائم CIB
+      <small>Commercial International Bank</small>
     </button>
   </div>
 </section>
 
-<section id="ahly">
+<section id="cib-vouchers">
   <header>
     <img src="images/logo-blue.png" alt="Dsquares" width="180">
     <i></i>
@@ -63,15 +64,15 @@
     <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
   </header>
   <div class="bar">
-    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="vouchers" data-i18n="vouchers">Vouchers</a> &gt; <b>Alahly Points</b></h2>
+    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="vouchers" data-i18n="vouchers">Vouchers</a> &gt; <b>قسائم CIB</b></h2>
     <button class="dl" id="dl" aria-label="Download">⤓</button>
   </div>
   <div class="hero">
-    <div><img src="images/nbe.png" alt=""></div>
-    <div><b>Alahly Points</b><br>National Bank of Egypt</div>
+    <div><img src="images/cib-circle.png" alt=""></div>
+    <div><b>قسائم CIB</b><br>Commercial International Bank</div>
   </div>
   <div class="tb">
-    <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span id="todayDate">26 December, 2026</span></small></div>
+    <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span class="todayDate">27 December, 2026</span></small></div>
     <div class="filterwrap">
       <button class="f" id="fb">▽ <span data-i18n="filter">Filter</span> ⌄</button>
       <div id="fpanel">
@@ -107,17 +108,116 @@
   </div>
 </section>
 
+<!-- ===================== POINTS ===================== -->
+<section id="points">
+  <header>
+    <img src="images/logo-blue.png" alt="Dsquares" width="180">
+    <i></i>
+    <small>v.2.40.2</small>
+    <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
+    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
+  </header>
+  <div class="bar">
+    <div>
+      <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <b data-i18n="points">Points</b></h2>
+      <small><span id="progCountP">1</span> <span data-i18n="programs">Programs</span></small>
+    </div>
+    <input class="search" id="sp" data-i18n-placeholder="searchByName" placeholder="Search by name..">
+  </div>
+  <div class="panel">
+    <button class="prog" data-go="cib-points">
+      <img src="images/cib-tile.png" alt="">
+      CIB Points
+      <small>Commercial International Bank</small>
+    </button>
+  </div>
+</section>
+
+<section id="cib-points">
+  <header>
+    <img src="images/logo-blue.png" alt="Dsquares" width="180">
+    <i></i>
+    <small>v.2.40.2</small>
+    <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
+    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
+  </header>
+  <div class="bar">
+    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="points" data-i18n="points">Points</a> &gt; <b>CIB Points</b></h2>
+  </div>
+  <div class="hero">
+    <div><img src="images/cib-circle.png" alt=""></div>
+    <div><b>CIB Points</b><br>Commercial International Bank</div>
+  </div>
+
+  <div class="wizardwrap">
+    <div class="steps">
+      <div class="step on" data-step="1"><span>1</span><small data-i18n="stepMobile">Mobile Number</small></div>
+      <div class="step" data-step="2"><span>2</span><small data-i18n="stepAmount">Redeem Amount</small></div>
+      <div class="step" data-step="3"><span>3</span><small data-i18n="stepOtp">Verification</small></div>
+      <div class="step" data-step="4"><span>4</span><small data-i18n="stepResult">Result</small></div>
+    </div>
+
+    <div class="card-wiz">
+      <div class="pane on" id="pane1">
+        <label for="pmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
+        <input id="pmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
+        <button class="blue wide" id="pverify" disabled data-i18n="verify">Verify</button>
+      </div>
+
+      <div class="pane" id="pane2">
+        <div class="walletinfo"><span data-i18n="walletFor">Wallet for</span> <b id="pmobileShow"></b></div>
+        <label for="pamount"><span data-i18n="redeemAmount">Redemption Amount (EGP)</span><em>*</em></label>
+        <input id="pamount" inputmode="numeric" autocomplete="off" placeholder="1,000.00">
+        <button class="blue wide" id="pgetcode" disabled data-i18n="getCode">Get Verification Code</button>
+      </div>
+
+      <div class="pane" id="pane3">
+        <label data-i18n="otpCode">Verification Code</label>
+        <input id="potp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
+        <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="ptimer">00:54</b></p>
+        <button class="blue wide" id="pconfirm" disabled data-i18n="verifyRedeem">Verify &amp; Redeem</button>
+      </div>
+
+      <div class="pane" id="pane4">
+        <div class="check">✓</div>
+        <p class="resultTitle" data-i18n="resultSuccess">Redemption completed successfully</p>
+        <div class="resultRow"><span data-i18n="txNumber">Transaction Number</span><b id="ptx"></b></div>
+        <div class="resultRow"><span data-i18n="redeemedAmount">Redeemed Amount</span><b id="pamt"></b></div>
+        <button class="outline wide" id="pnew" data-i18n="newRedemption">New Redemption</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VOUCHER REDEEM DIALOG ===================== -->
 <dialog id="dg">
   <button class="x" aria-label="Close">×</button>
-  <h2 data-i18n="redeem">Redeem</h2>
-  <label for="nid"><span data-i18n="nationalId">National ID</span><em>*</em></label>
-  <input id="nid" maxlength="6" inputmode="numeric" autocomplete="off" data-i18n-placeholder="nationalIdHint" placeholder="Enter the last 6 digits of your National ID (e.g. 303385)">
-  <label for="cp"><span data-i18n="couponNumber">Coupon Number</span><em>*</em></label>
-  <input id="cp" class="cp" maxlength="11" autocomplete="off" placeholder="0000 - 0000">
-  <div class="act">
-    <button id="det" class="outline" disabled data-i18n="voucherDetails">Get Voucher Details</button>
-    <button class="blue" id="burn" disabled data-i18n="burn">Burn</button>
+
+  <div class="pane on" id="vpane1">
+    <h2 data-i18n="redeem">Redeem</h2>
+    <label for="vmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
+    <input id="vmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
+    <label for="nid"><span data-i18n="nationalId">National ID</span><em>*</em></label>
+    <input id="nid" maxlength="6" inputmode="numeric" autocomplete="off" data-i18n-placeholder="nationalIdHint" placeholder="Enter the last 6 digits of your National ID (e.g. 303385)">
+    <label for="cp"><span data-i18n="couponNumber">Coupon Number</span><em>*</em></label>
+    <input id="cp" class="cp" maxlength="11" autocomplete="off" placeholder="0000 - 0000">
+    <div class="act">
+      <button id="vreset" class="outline" data-i18n="reset">Reset</button>
+      <button class="blue" id="vgetcode" disabled data-i18n="getCode">Get Verification Code</button>
+    </div>
   </div>
+
+  <div class="pane" id="vpane2">
+    <h2 data-i18n="redeem">Redeem</h2>
+    <label data-i18n="otpCode">Verification Code</label>
+    <input id="votp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
+    <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="vtimer">00:54</b></p>
+    <div class="act">
+      <button id="vback" class="outline" data-i18n="back">Back</button>
+      <button class="blue" id="vconfirm" disabled data-i18n="verifyRedeem">Verify &amp; Burn</button>
+    </div>
+  </div>
+
   <p id="msg"></p>
 </dialog>
 
