@@ -102,6 +102,7 @@ const Pt = (...a) => P("points", ...a), V = (...a) => P("vouchers", ...a);
 const ALEX = {color: "#f5ad0c"}, FAB = {color: "#164a87"}, WE = {color: "#5c2d91"}, VF = {color: "#e60000", logo: "vodafone"};
 const programs = [
   Pt("cibp", "CIB Points", "نقاط CIB", "Commercial International Bank", "mobile", {logo: "cib"}),
+  Pt("cibx", "CIB Explore", "CIB Explore", "Commercial International Bank", "mobile", {logo: "cib"}),
   Pt("alexp", "Alex Bank Points", "نقاط بنك الأسكندريه", "Bank of Alexandria", "mobile", {...ALEX, logo: "alex"}),
   Pt("cap", "Credit Agricole Points", "نقاط بنك كريدي أجريكول", "Crédit Agricole Egypt", "mobile", {color: "#007d7a", domain: "ca-egypt.com"}),
   Pt("fabp", "FAB Misr Points", "بنك أبوظبي الأول مصر", "First Abu Dhabi Bank", "phone", {...FAB, logo: "fab"}),
