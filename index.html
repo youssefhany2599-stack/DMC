@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="images/dsquares-logo.svg">
 <title>Dsquares Merchant Center</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,7 +12,7 @@
 <body>
 
 <section id="home" class="on">
-  <img class="logo" src="images/logo-white.png" alt="Dsquares">
+  <img class="logo" src="images/dsquares-logo.svg" alt="Dsquares">
   <div class="nav">
     <span>⇥ <span data-i18n="logout">Logout</span></span>
     <button id="lang" class="langbtn">🌐︎ العربية</button>
@@ -30,226 +31,115 @@
   </div>
 </section>
 
-<!-- ===================== VOUCHERS ===================== -->
 <section id="vouchers">
   <header>
-    <img src="images/logo-blue.png" alt="Dsquares" width="180">
+    <img src="images/dsquares-logo.svg" alt="Dsquares" width="180">
     <i></i>
     <small>v.2.40.2</small>
     <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
-    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
+    <button class="g langbtn2">🌐︎ <span class="langlabel">AR</span></button>
   </header>
   <div class="bar">
     <div>
-      <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <b data-i18n="vouchers">Vouchers</b></h2>
-      <small><span id="progCount">1</span> <span data-i18n="programs">Programs</span></small>
+      <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <b data-i18n="vouchers"></b></h2>
+      <small><span class="count"></span> <span data-i18n="programs">Programs</span></small>
     </div>
-    <input class="search" id="s" data-i18n-placeholder="searchByName" placeholder="Search by name..">
+    <input class="search" data-i18n-placeholder="searchByName">
   </div>
-  <div class="panel">
-    <button class="prog" data-go="cib-vouchers">
-      <img src="images/cib-tile.png" alt="">
-      قسائم CIB
-      <small>Commercial International Bank</small>
-    </button>
-  </div>
+  <div class="panel grid"></div>
+  <nav class="pager" dir="ltr"></nav>
 </section>
-
-<section id="cib-vouchers">
-  <header>
-    <img src="images/logo-blue.png" alt="Dsquares" width="180">
-    <i></i>
-    <small>v.2.40.2</small>
-    <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
-    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
-  </header>
-  <div class="bar">
-    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="vouchers" data-i18n="vouchers">Vouchers</a> &gt; <b>قسائم CIB</b></h2>
-    <button class="dl" id="dl" aria-label="Download">⤓</button>
-  </div>
-  <div class="hero">
-    <div><img src="images/cib-circle.png" alt=""></div>
-    <div><b>قسائم CIB</b><br>Commercial International Bank</div>
-  </div>
-  <div class="tb">
-    <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span class="todayDate">27 December, 2026</span></small></div>
-    <div class="filterwrap">
-      <button class="f" id="fb">▽ <span data-i18n="filter">Filter</span> ⌄</button>
-      <div id="fpanel" class="fpanel">
-        <label data-i18n="id">ID</label>
-        <input id="fid" data-i18n-placeholder="id" placeholder="ID">
-        <label data-i18n="coupon">Coupon</label>
-        <input id="fcoupon" data-i18n-placeholder="coupon" placeholder="Coupon">
-        <label data-i18n="mobileNumber">Mobile Number</label>
-        <input id="fmobile" data-i18n-placeholder="mobileNumber" placeholder="Mobile Number">
-        <label data-i18n="date">Date</label>
-        <div class="daterow">
-          <input type="date" id="fstart">
-          <span>→</span>
-          <input type="date" id="fend">
-        </div>
-        <div class="facts">
-          <button class="blue" id="fsearch" data-i18n="search">Search</button>
-          <button class="outline" id="fclear" data-i18n="clear">Clear</button>
-        </div>
-      </div>
-    </div>
-    <button class="blue" id="open" data-i18n="burn">Burn</button>
-  </div>
-  <div class="wrap">
-    <table>
-      <thead><tr>
-        <th data-i18n="id">ID</th><th data-i18n="couponCol">COUPON</th><th data-i18n="offer">OFFER</th><th data-i18n="created">CREATED</th><th data-i18n="mobile">MOBILE</th><th data-i18n="status">STATUS</th><th data-i18n="value">VALUE</th>
-      </tr></thead>
-      <tbody id="rows">
-        <tr id="emptyRow"><td colspan="7" class="empty" data-i18n="noTransactions">No transactions yet</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ===================== POINTS ===================== -->
 <section id="points">
   <header>
-    <img src="images/logo-blue.png" alt="Dsquares" width="180">
+    <img src="images/dsquares-logo.svg" alt="Dsquares" width="180">
     <i></i>
     <small>v.2.40.2</small>
     <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
-    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
+    <button class="g langbtn2">🌐︎ <span class="langlabel">AR</span></button>
   </header>
   <div class="bar">
     <div>
-      <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <b data-i18n="points">Points</b></h2>
-      <small><span id="progCountP">1</span> <span data-i18n="programs">Programs</span></small>
+      <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <b data-i18n="points"></b></h2>
+      <small><span class="count"></span> <span data-i18n="programs">Programs</span></small>
     </div>
-    <input class="search" id="sp" data-i18n-placeholder="searchByName" placeholder="Search by name..">
+    <input class="search" data-i18n-placeholder="searchByName">
   </div>
-  <div class="panel">
-    <button class="prog" data-go="cib-points">
-      <img src="images/cib-tile.png" alt="">
-      CIB Points
-      <small>Commercial International Bank</small>
-    </button>
-  </div>
+  <div class="panel grid"></div>
+  <nav class="pager" dir="ltr"></nav>
 </section>
-
-<section id="cib-points">
+<section id="program">
   <header>
-    <img src="images/logo-blue.png" alt="Dsquares" width="180">
+    <img src="images/dsquares-logo.svg" alt="Dsquares" width="180">
     <i></i>
     <small>v.2.40.2</small>
     <button class="g" data-go="home">⇥ <span data-i18n="logout">Logout</span></button>
-    <button class="g langbtn2">🌐︎ <span class="langlabel">EN</span></button>
+    <button class="g langbtn2">🌐︎ <span class="langlabel">AR</span></button>
   </header>
   <div class="bar">
-    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a data-go="points" data-i18n="points">Points</a> &gt; <b>CIB Points</b></h2>
-    <button class="dl" id="pdl" aria-label="Download">⤓</button>
+    <h2><a data-go="home" data-i18n="merchantCenter">Merchant Center</a> &gt; <a id="crumb"></a> &gt; <b class="pname"></b></h2>
+    <button class="dl" id="dl" aria-label="Download">⤓</button>
   </div>
-  <div class="hero">
-    <div><img src="images/cib-circle.png" alt=""></div>
-    <div><b>CIB Points</b><br>Commercial International Bank</div>
-  </div>
+  <div class="hero"><div><img id="plogo" alt=""></div><div><b class="pname"></b><br><span id="pbank"></span></div></div>
   <div class="tb">
-    <div><span data-i18n="transactions">Transactions</span><small><span data-i18n="today">Today</span>: <span class="todayDate">27 December, 2026</span></small></div>
+    <div><span data-i18n="transactions"></span><small><span data-i18n="today"></span>: <span id="today"></span></small></div>
     <div class="filterwrap">
-      <button class="f" id="pfb">▽ <span data-i18n="filter">Filter</span> ⌄</button>
-      <div id="pfpanel" class="fpanel">
-        <label data-i18n="txNumber">Transaction Number</label>
-        <input id="pfid" data-i18n-placeholder="txNumber" placeholder="Transaction Number">
-        <label data-i18n="walletCode">Wallet Code</label>
-        <input id="pfwallet" data-i18n-placeholder="walletCode" placeholder="Wallet Code">
-        <label data-i18n="mobileNumber">Mobile Number</label>
-        <input id="pfmobile" data-i18n-placeholder="mobileNumber" placeholder="Mobile Number">
-        <label data-i18n="date">Date</label>
-        <div class="daterow">
-          <input type="date" id="pfstart">
-          <span>→</span>
-          <input type="date" id="pfend">
-        </div>
-        <div class="facts">
-          <button class="blue" id="pfsearch" data-i18n="search">Search</button>
-          <button class="outline" id="pfclear" data-i18n="clear">Clear</button>
-        </div>
+      <button class="f" id="fb">▽ <span data-i18n="filter"></span> ⌄</button>
+      <div id="fpanel" class="fpanel">
+        <label data-i18n="id"></label><input id="fid">
+        <div id="fcw"><label data-i18n="coupon"></label><input id="fcoupon"></div>
+        <label data-i18n="mobileNumber"></label><input id="fmobile">
+        <label data-i18n="date"></label>
+        <div class="daterow"><input type="date" id="fstart"><span>→</span><input type="date" id="fend"></div>
+        <div class="facts"><button class="blue" id="fsearch" data-i18n="search"></button><button class="outline" id="fclear" data-i18n="clear"></button></div>
       </div>
     </div>
-    <button class="blue" id="popen" data-i18n="redeem">Redeem</button>
+    <button class="blue" id="open"></button>
   </div>
-  <div class="wrap">
-    <table>
-      <thead><tr>
-        <th data-i18n="id">ID</th><th data-i18n="walletCol">WALLET CODE</th><th data-i18n="created">CREATED</th><th data-i18n="mobile">MOBILE</th><th data-i18n="status">STATUS</th><th data-i18n="value">VALUE</th>
-      </tr></thead>
-      <tbody id="prows">
-        <tr id="pemptyRow"><td colspan="6" class="empty" data-i18n="noTransactions">No transactions yet</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <div class="wrap"><table><thead><tr id="thead"></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
-
-<!-- ===================== VOUCHER REDEEM DIALOG ===================== -->
 <dialog id="dg">
   <button class="x" aria-label="Close">×</button>
-
-  <div class="pane on" id="vpane1">
-    <h2 data-i18n="redeem">Redeem</h2>
-    <label for="vmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
-    <input id="vmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
-    <label for="nid"><span data-i18n="nationalId">National ID</span><em>*</em></label>
-    <input id="nid" maxlength="6" inputmode="numeric" autocomplete="off" data-i18n-placeholder="nationalIdHint" placeholder="Enter the last 6 digits of your National ID (e.g. 303385)">
-    <label for="cp"><span data-i18n="couponNumber">Coupon Number</span><em>*</em></label>
-    <input id="cp" class="cp" maxlength="11" autocomplete="off" placeholder="0000 - 0000">
-    <div class="act">
-      <button id="vreset" class="outline" data-i18n="reset">Reset</button>
-      <button class="blue" id="vgetcode" disabled data-i18n="getCode">Get Verification Code</button>
-    </div>
+  <h2 data-i18n="redeem"></h2>
+  <div class="pane" id="step1">
+    <div id="w_vmobile"><label for="vmobile"><span data-i18n="mobileNumber"></span><em>*</em></label><input id="vmobile" autocomplete="off" maxlength="11" inputmode="numeric" data-i18n-placeholder="mobileHint"></div>
+    <div id="w_nid"><label for="nid"><span data-i18n="nationalId"></span><em>*</em></label><input id="nid" autocomplete="off" maxlength="6" inputmode="numeric" data-i18n-placeholder="nationalIdHint"></div>
+    <div id="w_cp"><label for="cp"><span data-i18n="couponNumber"></span><em>*</em></label><input id="cp" autocomplete="off" maxlength="11" class="cp" inputmode="numeric" placeholder="0000 - 0000"></div>
+    <p id="details"></p>
+    <div class="act"><button class="outline" id="second"></button><button class="blue" id="primary"></button></div>
   </div>
-
-  <div class="pane" id="vpane2">
-    <h2 data-i18n="redeem">Redeem</h2>
-    <label data-i18n="otpCode">Verification Code</label>
-    <input id="votp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
-    <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="vtimer">00:54</b></p>
-    <div class="act">
-      <button id="vback" class="outline" data-i18n="back">Back</button>
-      <button class="blue" id="vconfirm" disabled data-i18n="verifyRedeem">Verify &amp; Burn</button>
-    </div>
+  <div class="pane" id="step2">
+    <label data-i18n="otpCode"></label><input id="votp" class="otp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="000000">
+    <p class="resend"><span data-i18n="resendIn"></span> <b id="vtimer"></b> <button id="resend" data-i18n="resend" hidden></button></p>
+    <div class="act"><button class="outline" id="vback" data-i18n="back"></button><button class="blue" id="vconfirm" data-i18n="verifyRedeem"></button></div>
   </div>
-
   <p id="msg"></p>
 </dialog>
-
-<!-- ===================== POINTS REDEEM DIALOG ===================== -->
 <dialog id="pdg">
   <button class="x" aria-label="Close">×</button>
+  <h2 data-i18n="pRedeem">Redeem</h2>
 
-  <div class="pane on" id="ppane1">
-    <h2 data-i18n="redeem">Redeem</h2>
-    <label for="pmobile"><span data-i18n="mobileNumber">Mobile Number</span><em>*</em></label>
-    <input id="pmobile" maxlength="11" inputmode="numeric" autocomplete="off" data-i18n-placeholder="mobileHint" placeholder="Mobile number e.g. 01212345678">
-    <label for="pwallet"><span data-i18n="walletCode">Wallet Code</span><em>*</em></label>
-    <input id="pwallet" inputmode="numeric" autocomplete="off" data-i18n-placeholder="walletHint" placeholder="Enter wallet code (e.g. 1111111)">
-    <label for="pamount"><span data-i18n="redeemAmount">Redemption Amount (EGP)</span><em>*</em></label>
-    <input id="pamount" class="cp" inputmode="decimal" autocomplete="off" placeholder="1,000.00">
-    <div class="act">
-      <button id="preset" class="outline" data-i18n="reset">Reset</button>
-      <button class="blue" id="pgetcode" disabled data-i18n="getCode">Get Verification Code</button>
-    </div>
+  <label for="pmobile"><span data-i18n="pMobile">Mobile</span><em>*</em></label>
+  <div class="vrow">
+    <input id="pmobile" maxlength="11" inputmode="numeric" autocomplete="off" >
+    <button class="blue" id="pverify" data-i18n="verify" disabled>Verify</button>
   </div>
 
-  <div class="pane" id="ppane2">
-    <h2 data-i18n="redeem">Redeem</h2>
-    <label for="potp"><span data-i18n="otpCode">Verification Code</span><em>*</em></label>
-    <input id="potp" maxlength="6" inputmode="numeric" autocomplete="off" class="otp" placeholder="000000">
-    <p class="resend"><span data-i18n="resendIn">Resend code in</span> <b id="ptimer">00:54</b></p>
-    <div class="act">
-      <button id="pback" class="outline" data-i18n="back">Back</button>
-      <button class="blue" id="pconfirm" disabled data-i18n="verifyPoints">Verify &amp; Redeem</button>
-    </div>
-  </div>
+  <p id="pbal" data-i18n="balance" hidden></p>
 
+  <label for="pamount"><span data-i18n="pAmount">Amount</span><em>*</em></label>
+  <input id="pamount" inputmode="decimal" autocomplete="off" data-i18n-placeholder="pAmountHint" placeholder="Amount e.g. 100" disabled>
+
+  <button class="blue wide" id="pgetcode" data-i18n="getCode" disabled>Get Verification Code</button>
+  <hr>
+
+  <label for="potp"><span data-i18n="otpCode">Verification Code</span><em>*</em></label>
+  <input id="potp" maxlength="6" inputmode="numeric" autocomplete="off" data-i18n-placeholder="pOtpHint" placeholder="Verification code e.g. 123456">
+
+  <div class="send"><button class="blue" id="pconfirm" data-i18n="send" disabled>Send</button></div>
   <p id="pmsg"></p>
 </dialog>
 
+<div id="loader" role="status" aria-label="Loading" hidden></div>
 <script src="script.js"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ const i18n = {
   date:            {en:"Date", ar:"التاريخ"},
   search:          {en:"Search", ar:"بحث"},
   clear:           {en:"Clear", ar:"مسح"},
-  redeem:          {en:"Redeem", ar:"استرداد"},
+  redeem:          {en:"Redeem", ar:"إستبدال"},
   nationalId:      {en:"National ID", ar:"الرقم القومي"},
   nationalIdHint:  {en:"Enter the last 6 digits of your National ID (e.g. 303385)", ar:"ادخل آخر 6 أرقام من الرقم القومي (مثال: 303385)"},
   couponNumber:    {en:"Coupon Number", ar:"رقم الكوبون"},
@@ -45,6 +45,13 @@ const i18n = {
   verify:          {en:"Verify", ar:"تحقق"},
   walletCode:      {en:"Wallet Code", ar:"كود المحفظة"},
   walletHint:      {en:"Enter wallet code (e.g. 1111111)", ar:"ادخل كود المحفظة (مثال: 1111111)"},
+  pRedeem:         {en:"Redeem", ar:"إستبدال"},
+  pMobile:         {en:"Mobile", ar:"الموبيل"},
+  pAmount:         {en:"Amount", ar:"المبلغ"},
+  pAmountHint:     {en:"Amount e.g. 100", ar:"المبلغ مثلاً ١٠٠"},
+  pOtpHint:        {en:"Verification code e.g. 123456", ar:"كود التحقق مثلاً 123456"},
+  send:            {en:"Send", ar:"إرسال"},
+  codeSent:        {en:"Verification code sent.", ar:"تم إرسال كود التحقق."},
   redeemedMsg:     {en:"Redeemed successfully.", ar:"تم الاستبدال بنجاح."},
   redeemAmount:    {en:"Redemption Amount (EGP)", ar:"مبلغ الاستبدال (بالجنيه)"},
   resultSuccess:   {en:"Redemption completed successfully", ar:"تمت عملية الاستبدال بنجاح"},
@@ -71,338 +78,325 @@ const i18n = {
     en:"Tip: Tap any wallet above to fill its code in the next step.",
     ar:"ملاحظة: اضغط على أي محفظة بالأعلى لتعبئة الكود تلقائيًا في الخطوة التالية."
   },
+  details:{en:"Get Voucher Details", ar:"عرض تفاصيل الكوبون"},
+  phone:{en:"Phone Number", ar:"رقم التليفون"},
+  walletNo:{en:"Wallet Number", ar:"رقم المحفظة"},
+  customerCode:{en:"Customer Code", ar:"كود العميل"},
+  transfer:{en:"Transfer (mobile number)", ar:"التحويل (رقم الموبايل)"},
+  balance:{en:"Demo balance: 10,000 points = 100 EGP", ar:"رصيد تجريبي: 10,000 نقطة = 100 جنيه"},
+  detailsDemo:{en:"Demo: voucher details will come from the system API.", ar:"تجريبي: تفاصيل القسيمة هتيجي من الـ API."},
+  resend:{en:"Resend", ar:"إعادة الإرسال"}
 };
 
-let lang = "en";
+const $ = id => document.getElementById(id);
+const $$ = q => document.querySelectorAll(q);
+let lang = "en", current = null;
+
+// flow (vouchers): cib = mobile+NID+coupon, otp = mobile+coupon, nid = NID+coupon, direct = coupon only
+// pid (points): how the customer is identified
+// logo: file in images/ or images/<id>.png ; domain: fallback icon from the official website
+const P = (type, id, en, ar, bank, kind, o = {}) => ({type, id, en, ar, bank, color: "#0070cf", logo: id, rows: [],
+  [type === "points" ? "pid" : "flow"]: kind, ...(type === "points" && {flow: "points"}), ...o,
+  get name(){ return lang === "ar" ? this.ar : this.en; }});
+const Pt = (...a) => P("points", ...a), V = (...a) => P("vouchers", ...a);
+const ALEX = {color: "#f5ad0c"}, FAB = {color: "#164a87"}, WE = {color: "#5c2d91"}, VF = {color: "#e60000", logo: "vodafone"};
+const programs = [
+  Pt("cibp", "CIB Points", "نقاط CIB", "Commercial International Bank", "mobile", {logo: "cib"}),
+  Pt("alexp", "Alex Bank Points", "نقاط بنك الأسكندريه", "Bank of Alexandria", "mobile", {...ALEX, logo: "alex"}),
+  Pt("cap", "Credit Agricole Points", "نقاط بنك كريدي أجريكول", "Crédit Agricole Egypt", "mobile", {color: "#007d7a", domain: "ca-egypt.com"}),
+  Pt("fabp", "FAB Misr Points", "بنك أبوظبي الأول مصر", "First Abu Dhabi Bank", "phone", {...FAB, logo: "fab"}),
+  Pt("degla", "Wadi Degla Points", "نقاط دجلاوي", "Wadi Degla Club", "mobile", {logo: "degla"}),
+  Pt("exxonp", "ExxonMobil Points", "نقاط إكسون موبيل", "Exxon Mobil", "wallet", {logo: "exxon"}),
+  Pt("ahlyp", "Al Ahly Points", "نقاط البنك الاهلى", "National Bank of Egypt", "nid", {logo: "ahly"}),
+  Pt("skydp", "Sky (Ostowat) - Driver", "سكاي (اسطوات) - سائق السيارة", "Sky", "walletCode", {logo: "sky"}),
+  Pt("skyop", "Sky (Ostowat) - Owner", "سكاي (اسطوات) - مالك السيارة", "Sky", "walletCode", {logo: "sky"}),
+  Pt("weent", "WE Enterprise", "وي انتربريس", "WE", "customer", {...WE, logo: "we"}),
+  V("cib", "CIB Vouchers", "قسائم البنك التجاري الدولي", "Commercial International Bank", "cib"),
+  V("ahly", "Al Ahly Couponz", "قسائم البنك الأهلي", "National Bank of Egypt", "nid"),
+  V("misr", "Bank Misr Couponz", "قسائم بنك مصر", "Bank Misr", "otp"),
+  V("nbk", "National Bank Of Kuwait", "نقاط بنك الكويت الوطني", "National Bank Of Kuwait", "direct"),
+  V("alex", "Alex Bank Couponz", "قسائم بنك الأسكندريه", "Bank of Alexandria", "otp", ALEX),
+  V("fab", "FAB Vouchers and FAB Elite", "قسائم بنك أبو ظبي", "First Abu Dhabi Bank", "otp", FAB),
+  V("mashreq", "Mashreq Bank Couponz", "قسائم بنك المشرق", "Mashreq Bank", "direct"),
+  V("we", "WE Vouchers", "قسائم وي", "WE", "direct", WE),
+  V("exxon", "ExxonMobil Couponz", "أكسون موبيل كوبونز", "Exxon Mobil", "otp"),
+  V("mobilawy", "Mobilawy ExxonMobil", "قسائم موبيلاوي أكسون موبيل", "Exxon Mobil", "otp", {logo: "exxon"}),
+  V("vfco", "Sherkety", "قسائم فودافون شركتى", "Vodafone", "otp", VF),
+  V("qnb", "Qatar National Bank", "بنك قطر الوطني", "Qatar National Bank", "otp", {color: "#6a1b52"}),
+  V("vff", "Vodafone Festive", "Vodafone Festive", "Vodafone", "otp", VF),
+  V("jotun", "Jotun Couponz", "قسائم جوتين", "Jotun", "direct", {domain: "jotun.com"}),
+  V("hsbc", "HSBC", "إتش إس بي سي", "HSBC", "direct", {color: "#db0011", domain: "hsbc.com.eg"}),
+  V("skyo", "Sky Couponz - Owner", "قسائم سكاي (اسطوات) - مالك السيارة", "Sky", "direct", {logo: "sky"}),
+  V("skyd", "Sky Couponz - Driver", "قسائم سكاي (اسطوات) - سائق السيارة", "Sky", "direct", {logo: "sky"}),
+  V("wemp", "WE Marketplace", "قسائم وي ماركت بلاس", "WE", "otp", {...WE, logo: "we", mobileKey: "transfer"}),
+  V("catalog", "Dsquares Reward Catalog", "Dsquares Reward Catalog", "Dsquares", "direct", {file: "images/dsquares-logo.svg"}),
+  V("lime", "Lime", "Lime", "Lime", "otp", {color: "#3a9d23"}),
+  V("coke", "Cocacola 2026", "كوكاكولا", "Coca Cola", "direct", {color: "#e61e2b"})
+];
+// tries the local file, then the official website icon, then the initials
+function setLogo(img, p){
+  const initials = p.en.split(/[^A-Za-z]+/).filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase();
+  const sources = [p.file || `images/${p.logo}.png`,
+    p.domain && `https://www.google.com/s2/favicons?domain=${p.domain}&sz=256`,
+    "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="100" cy="100" r="96" fill="${p.color}"/><text x="100" y="126" font-family="Arial" font-size="72" fill="#fff" text-anchor="middle">${initials}</text></svg>`)].filter(Boolean);
+  img.onerror = () => { if (sources.length) img.src = sources.shift(); };
+  img.src = sources.shift();
+}
+const idKeys = {mobile: "pMobile", phone: "phone", wallet: "walletNo", walletCode: "walletCode", customer: "customerCode", nid: "nationalId"};
+const fields = {cib: ["vmobile","nid","cp"], otp: ["vmobile","cp"], direct: ["cp"], nid: ["nid","cp"]};
+const valid = {vmobile: v => /^01\d{9}$/.test(v), nid: v => /^\d{6}$/.test(v), cp: v => v.replace(/\D/g,"").length >= 8};
+const usesOtp = () => current.flow === "otp" || current.flow === "cib";
+
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function go(id){
+  $$("section").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0,0);
+}
+const PER_PAGE = 9, pages = {points: 1, vouchers: 1};
+function renderList(type){
+  const section = $(type), q = section.querySelector(".search").value.trim().toLowerCase();
+  const list = programs.filter(p => p.type === type && (p.en + " " + p.ar + " " + p.bank).toLowerCase().includes(q));
+  section.querySelector(".count").textContent = list.length;
+  section.querySelector(".grid").replaceChildren(...list.slice((pages[type]-1)*PER_PAGE, pages[type]*PER_PAGE).map(p => {
+    const b = el("button", undefined, "prog"), img = el("img");
+    b.style.setProperty("--c", p.color);
+    setLogo(img, p); img.alt = "";
+    b.append(img, el("div", p.name), el("small", p.bank));
+    b.onclick = () => openProgram(p);
+    return b;
+  }));
+  renderPager(type, Math.ceil(list.length / PER_PAGE));
+}
+function renderPager(type, total){
+  const nav = $(type).querySelector(".pager"), page = pages[type];
+  const btn = (text, target, label) => {
+    const b = el("button", text);
+    b.disabled = target < 1 || target > total;
+    if (label) b.setAttribute("aria-label", label);
+    if (text === String(page)) { b.className = "cur"; b.setAttribute("aria-current", "page"); }
+    b.onclick = () => { pages[type] = target; renderList(type); window.scrollTo(0,0); };
+    return b;
+  };
+  nav.hidden = total < 2;
+  nav.replaceChildren(btn("‹", page-1, "Previous page"), ...Array.from({length: total}, (_, i) => btn(String(i+1), i+1)), btn("›", page+1, "Next page"));
+}
+function openProgram(p){
+  $("loader").style.setProperty("--c", p.color);
+  $("loader").hidden = false;
+  setTimeout(() => { showProgram(p); $("loader").hidden = true; }, 1000);
+}
+function showProgram(p){
+  current = p;
+  $("program").style.setProperty("--c", p.color);
+  $("dg").style.setProperty("--c", p.color);
+    $("pbank").textContent = p.bank;
+  setLogo($("plogo"), p);
+  clearFilter();
+  renderProgram();
+  go("program");
+}
+
+const day = d => d.toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
+const stamp = d => `${day(d)} ${d.toLocaleTimeString("en-US", {hour:"2-digit", minute:"2-digit"})}`;
+const iso = d => new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const t = key => i18n[key][lang];
+
+function columns(){
+  const points = current.type === "points";
+  return [["id", r => r.id], !points && ["couponCol", r => r.coupon], !points && ["offer", () => "-"],
+    ["created", r => stamp(r.date)], [points && current.pid !== "mobile" ? idKeys[current.pid] : "mobile", r => r.mobile],
+    ["status", () => t(points ? "redeemed" : "burned")], ["value", r => r.amount ? `${r.amount} ${t("egp")}` : "-"]].filter(Boolean);
+}
+function visibleRows(){
+  const q = id => $(id).value.trim().toLowerCase();
+  return current.rows.filter(r =>
+    String(r.id).toLowerCase().includes(q("fid")) && r.coupon.includes(q("fcoupon")) && r.mobile.includes(q("fmobile")) &&
+    (!q("fstart") || iso(r.date) >= q("fstart")) && (!q("fend") || iso(r.date) <= q("fend")));
+}
+function renderProgram(){
+  if (!current) return;
+  const points = current.type === "points", cols = columns(), list = visibleRows();
+  $$(".pname").forEach(e => e.textContent = current.name);
+  $("crumb").textContent = t(current.type);
+  $("crumb").onclick = () => go(current.type);
+  $("open").textContent = t(points ? "pRedeem" : "burn");
+  $("fcw").hidden = points;
+  $("today").textContent = day(new Date());
+  $("thead").replaceChildren(...cols.map(c => el("th", t(c[0]))));
+  $("rows").replaceChildren(...list.map(r => {
+    const tr = el("tr");
+    tr.append(...cols.map(c => el("td", c[1](r))));
+    return tr;
+  }));
+  if (!list.length){
+    const tr = el("tr"), td = el("td", t("noTransactions"), "empty");
+    td.colSpan = cols.length; tr.append(td); $("rows").append(tr);
+  }
+}
+function addRow(row){
+  current.rows.unshift({date: new Date(), coupon: "", mobile: "-", ...row});
+  renderProgram();
+}
+function clearFilter(){ ["fid","fcoupon","fmobile","fstart","fend"].forEach(id => $(id).value = ""); }
 
 function applyLang(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const key = el.getAttribute("data-i18n");
-    if (i18n[key]) el.textContent = i18n[key][lang];
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-    const key = el.getAttribute("data-i18n-placeholder");
-    if (i18n[key]) el.placeholder = i18n[key][lang];
-  });
-  document.getElementById("lang").textContent = lang === "en" ? "🌐︎ العربية" : "🌐︎ English";
-  document.querySelectorAll(".langlabel").forEach(el=> el.textContent = lang === "en" ? "AR" : "EN");
+  $$("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  $$("[data-i18n-placeholder]").forEach(e => e.placeholder = t(e.dataset.i18nPlaceholder));
+  $("lang").textContent = lang === "en" ? "🌐︎ العربية" : "🌐︎ English";
+  $$(".langlabel").forEach(e => e.textContent = lang === "en" ? "AR" : "EN");
+  renderList("vouchers"); renderList("points"); renderProgram();
 }
+$$("#lang, .langbtn2").forEach(b => b.onclick = () => { lang = lang === "en" ? "ar" : "en"; applyLang(); });
+$$("[data-go]").forEach(e => e.onclick = () => go(e.dataset.go));
+$$(".search").forEach(s => s.oninput = () => { const type = s.closest("section").id; pages[type] = 1; renderList(type); });
 
-document.getElementById("lang").onclick = toggleLang;
-document.querySelectorAll(".langbtn2").forEach(b=> b.onclick = toggleLang);
-function toggleLang(){ lang = lang === "en" ? "ar" : "en"; applyLang(); }
-
-// navigation between sections
-document.querySelectorAll("[data-go]").forEach(e=>{
-  e.onclick = ()=>{
-    document.querySelectorAll("section").forEach(s=> s.classList.toggle("on", s.id === e.dataset.go));
-    window.scrollTo(0,0);
-  };
-});
-
-// today's date
-(function(){
-  const d = new Date();
-  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  document.querySelectorAll(".todayDate").forEach(el=>{
-    el.textContent = `${d.getDate()} ${months[d.getMonth()]}, ${d.getFullYear()}`;
-  });
-})();
-
-function pad(n){ return String(n).padStart(2,"0"); }
-
-function nowStamp(){
-  const d = new Date();
-  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  let h = d.getHours(), ampm = h >= 12 ? "PM" : "AM";
-  h = h % 12; if (h === 0) h = 12;
-  return `${d.getDate()} ${months[d.getMonth()]}, ${d.getFullYear()} ${h}:${pad(d.getMinutes())} ${ampm}`;
-}
-
-function startCountdown(el, seconds, onDone){
-  let s = seconds;
-  el.textContent = `00:${pad(s)}`;
-  const t = setInterval(()=>{
-    s--;
-    if (s <= 0){ clearInterval(t); if (onDone) onDone(); return; }
-    el.textContent = `00:${pad(s)}`;
-  }, 1000);
-  return t;
-}
-
-function parseRowDate(str){
-  const m = str.match(/(\d{1,2}) (\w+), (\d{4}) (\d{1,2}):(\d{2}) (AM|PM)/);
-  if (!m) return null;
-  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  let [, day, monthName, year, hour, min, ampm] = m;
-  let h = parseInt(hour,10) % 12;
-  if (ampm === "PM") h += 12;
-  const mi = months.indexOf(monthName);
-  if (mi === -1) return null;
-  return new Date(parseInt(year,10), mi, parseInt(day,10), h, parseInt(min,10));
-}
-
-function exportTableCsv(tbodyId, filename){
-  const rows = [...document.querySelectorAll(`#${tbodyId} tr`)].filter(r=> !r.hidden && !r.querySelector(".empty"));
-  const csv = rows.map(r=> [...r.cells].map(c=> `"${c.textContent}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
-  a.download = filename;
+/* filter and CSV */
+$("fb").onclick = () => $("fpanel").classList.toggle("show");
+document.addEventListener("click", e => { if (!e.target.closest(".filterwrap")) $("fpanel").classList.remove("show"); });
+$("fsearch").onclick = () => { renderProgram(); $("fpanel").classList.remove("show"); };
+$("fclear").onclick = () => { clearFilter(); renderProgram(); };
+$("dl").onclick = () => {
+  const cols = columns();
+  const csv = [cols.map(c => t(c[0])), ...visibleRows().map(r => cols.map(c => c[1](r)))]
+    .map(line => line.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type:"text/csv"}));
+  a.download = `${current.id}-transactions.csv`;
   a.click();
-}
-
-/* ===================== VOUCHER REDEEM DIALOG ===================== */
-const dg = document.getElementById("dg");
-const vmobile = document.getElementById("vmobile"), nid = document.getElementById("nid"), cp = document.getElementById("cp");
-const vgetcode = document.getElementById("vgetcode"), vconfirm = document.getElementById("vconfirm");
-const votp = document.getElementById("votp"), msg = document.getElementById("msg");
-let vTimerHandle = null;
-
-function showVPane(n){
-  document.getElementById("vpane1").classList.toggle("on", n===1);
-  document.getElementById("vpane2").classList.toggle("on", n===2);
-}
-
-document.getElementById("open").onclick = ()=>{
-  vmobile.value = ""; nid.value = ""; cp.value = ""; votp.value = ""; msg.textContent = "";
-  showVPane(1);
-  checkVStep1();
-  dg.showModal();
-};
-document.querySelector("#dg .x").onclick = ()=> dg.close();
-
-function checkVStep1(){
-  const ok = vmobile.value.trim().length >= 10 && nid.value.length === 6 && cp.value.trim().length > 0;
-  vgetcode.disabled = !ok;
-}
-vmobile.oninput = nid.oninput = cp.oninput = checkVStep1;
-
-document.getElementById("vreset").onclick = ()=>{
-  vmobile.value = ""; nid.value = ""; cp.value = "";
-  checkVStep1();
+  URL.revokeObjectURL(a.href);
 };
 
-vgetcode.onclick = ()=>{
-  showVPane(2);
-  votp.value = "";
-  vconfirm.disabled = true;
-  if (vTimerHandle) clearInterval(vTimerHandle);
-  vTimerHandle = startCountdown(document.getElementById("vtimer"), 54);
-};
-
-document.getElementById("vback").onclick = ()=> showVPane(1);
-
-votp.oninput = ()=>{ vconfirm.disabled = votp.value.trim().length < 4; };
-
-vconfirm.onclick = ()=>{
-  addBurnedRow(vmobile.value, cp.value);
-  msg.textContent = i18n.burnedMsg[lang];
-  setTimeout(()=> dg.close(), 700);
-};
-
-function addBurnedRow(mobile, couponNumber){
-  const tbody = document.getElementById("rows");
-  const newId = 7000000 + Math.floor(Math.random()*999999);
-  const digits = mobile.replace(/\D/g,"");
-  const maskedMobile = "********" + digits.slice(-3);
-  const tr = document.createElement("tr");
-  tr.className = "new-row";
-  tr.innerHTML = `<td>${newId}</td><td>${couponNumber}</td><td>-</td><td>${nowStamp()}</td><td>${maskedMobile}</td><td data-i18n="burned">${i18n.burned[lang]}</td><td>-</td>`;
-  tbody.prepend(tr);
-  updateEmptyState();
+/* voucher dialog */
+let timer = null, closer = null, done = false;
+const ready = () => !done && fields[current.flow].every(id => valid[id]($(id).value.trim()));
+function check(){
+  $("primary").disabled = !ready();
+  if (!usesOtp()) $("second").disabled = !ready();
+  $("details").textContent = "";
 }
-
-function updateEmptyState(){
-  const tbody = document.getElementById("rows");
-  const real = [...tbody.querySelectorAll("tr")].filter(tr=> tr.id !== "emptyRow");
-  document.getElementById("emptyRow").hidden = real.length > 0;
+function step(n){
+  $("step1").classList.toggle("on", n === 1);
+  $("step2").classList.toggle("on", n === 2);
 }
-
-/* ===================== VOUCHERS FILTER ===================== */
-const fb = document.getElementById("fb"), fpanel = document.getElementById("fpanel");
-fb.onclick = (e)=>{ e.stopPropagation(); fpanel.classList.toggle("show"); };
-
-document.getElementById("fsearch").onclick = ()=>{
-  const idQ = document.getElementById("fid").value.trim().toLowerCase();
-  const couponQ = document.getElementById("fcoupon").value.trim().toLowerCase();
-  const mobileQ = document.getElementById("fmobile").value.trim().toLowerCase();
-  const startQ = document.getElementById("fstart").value;
-  const endQ = document.getElementById("fend").value;
-  const start = startQ ? new Date(startQ + "T00:00:00") : null;
-  const end = endQ ? new Date(endQ + "T23:59:59") : null;
-
-  document.querySelectorAll("#rows tr").forEach(tr=>{
-    if (tr.id === "emptyRow") return;
-    const c = tr.cells;
-    const id = c[0].textContent.toLowerCase();
-    const coupon = c[1].textContent.toLowerCase();
-    const created = c[3].textContent;
-    const mobile = c[4].textContent.toLowerCase();
-    let visible = true;
-    if (idQ && !id.includes(idQ)) visible = false;
-    if (couponQ && !coupon.includes(couponQ)) visible = false;
-    if (mobileQ && !mobile.includes(mobileQ)) visible = false;
-    if (start || end){
-      const d = parseRowDate(created);
-      if (d){
-        if (start && d < start) visible = false;
-        if (end && d > end) visible = false;
-      }
-    }
-    tr.hidden = !visible;
+function resetVoucher(){
+  ["vmobile","nid","cp","votp"].forEach(id => $(id).value = "");
+  $("msg").textContent = "";
+  done = false;
+  check();
+}
+function sendCode(){
+  clearInterval(timer);
+  let s = 54;
+  const show = () => $("vtimer").textContent = `00:${String(s).padStart(2,"0")}`;
+  show(); $("resend").hidden = true; $("votp").value = ""; $("vconfirm").disabled = true; step(2);
+  timer = setInterval(() => { s--; show(); if (!s){ clearInterval(timer); $("resend").hidden = false; } }, 1000);
+}
+function burn(){
+  done = true;
+  $("primary").disabled = $("vconfirm").disabled = true;
+  addRow({id: 7000000 + Math.floor(Math.random()*999999), coupon: $("cp").value.replace(/\D/g,""),
+    mobile: $("vmobile").value ? "********" + $("vmobile").value.slice(-3) : "-"});
+  $("msg").textContent = t("burnedMsg");
+  closer = setTimeout(() => $("dg").close(), 700);
+}
+function openVoucher(){
+  clearTimeout(closer);
+  ["vmobile","nid","cp"].forEach(id => $("w_" + id).hidden = !fields[current.flow].includes(id));
+  [["second", usesOtp() ? "reset" : "details"], ["primary", usesOtp() ? "getCode" : "burn"]].forEach(([id, key]) => {
+    $(id).dataset.i18n = key; $(id).textContent = t(key);
   });
-  fpanel.classList.remove("show");
-};
+  document.querySelector('label[for="vmobile"] span').dataset.i18n = current.mobileKey || "mobileNumber";
+  document.querySelector('label[for="vmobile"] span').textContent = t(current.mobileKey || "mobileNumber");
+  $("second").disabled = false;
+  resetVoucher(); step(1); $("dg").showModal();
+}
+["vmobile","nid","cp"].forEach(id => $(id).oninput = check);
+$("primary").onclick = () => usesOtp() ? sendCode() : burn();
+$("second").onclick = () => usesOtp() ? resetVoucher() : $("details").textContent = t("detailsDemo");
+$("votp").oninput = () => $("vconfirm").disabled = done || !/^\d{6}$/.test($("votp").value);
+$("vconfirm").onclick = burn;
+$("resend").onclick = sendCode;
+$("vback").onclick = () => { clearInterval(timer); step(1); };
+$("dg").onclose = () => { clearInterval(timer); clearTimeout(closer); };
+document.querySelector("#dg .x").onclick = () => $("dg").close();
 
-document.getElementById("fclear").onclick = ()=>{
-  ["fid","fcoupon","fmobile","fstart","fend"].forEach(id=> document.getElementById(id).value = "");
-  document.querySelectorAll("#rows tr").forEach(tr=>{ if (tr.id !== "emptyRow") tr.hidden = false; });
-};
-
-/* ===================== POINTS FILTER & CSV ===================== */
-const pfb = document.getElementById("pfb"), pfpanel = document.getElementById("pfpanel");
-pfb.onclick = (e)=>{ e.stopPropagation(); pfpanel.classList.toggle("show"); };
-
-document.addEventListener("click", (e)=>{
-  if (!fpanel.contains(e.target) && e.target !== fb) fpanel.classList.remove("show");
-  if (!pfpanel.contains(e.target) && e.target !== pfb) pfpanel.classList.remove("show");
-});
-
-document.getElementById("pfsearch").onclick = ()=>{
-  const idQ = document.getElementById("pfid").value.trim().toLowerCase();
-  const walletQ = document.getElementById("pfwallet").value.trim().toLowerCase();
-  const mobileQ = document.getElementById("pfmobile").value.trim().toLowerCase();
-  const startQ = document.getElementById("pfstart").value;
-  const endQ = document.getElementById("pfend").value;
-  const start = startQ ? new Date(startQ + "T00:00:00") : null;
-  const end = endQ ? new Date(endQ + "T23:59:59") : null;
-
-  document.querySelectorAll("#prows tr").forEach(tr=>{
-    if (tr.id === "pemptyRow") return;
-    const c = tr.cells;
-    const id = c[0].textContent.toLowerCase();
-    const wallet = c[1].textContent.toLowerCase();
-    const created = c[2].textContent;
-    const mobile = c[3].textContent.toLowerCase();
-    let visible = true;
-    if (idQ && !id.includes(idQ)) visible = false;
-    if (walletQ && !wallet.includes(walletQ)) visible = false;
-    if (mobileQ && !mobile.includes(mobileQ)) visible = false;
-    if (start || end){
-      const d = parseRowDate(created);
-      if (d){
-        if (start && d < start) visible = false;
-        if (end && d > end) visible = false;
-      }
-    }
-    tr.hidden = !visible;
-  });
-  pfpanel.classList.remove("show");
-};
-
-document.getElementById("pfclear").onclick = ()=>{
-  ["pfid","pfwallet","pfmobile","pfstart","pfend"].forEach(id=> document.getElementById(id).value = "");
-  document.querySelectorAll("#prows tr").forEach(tr=>{ if (tr.id !== "pemptyRow") tr.hidden = false; });
-};
-
-// search programs list (vouchers + points)
-document.getElementById("s").oninput = (e)=>{
-  const q = e.target.value.toLowerCase();
-  const match = "cib".includes(q) || "قسائم cib".includes(q);
-  document.querySelector("#vouchers .prog").hidden = !match;
-  document.getElementById("progCount").textContent = match ? "1" : "0";
-};
-document.getElementById("sp").oninput = (e)=>{
-  const q = e.target.value.toLowerCase();
-  const match = "cib points".includes(q);
-  document.querySelector("#points .prog").hidden = !match;
-  document.getElementById("progCountP").textContent = match ? "1" : "0";
-};
-
-// CSV download
-document.getElementById("dl").onclick = ()=> exportTableCsv("rows", "voucher-transactions.csv");
-document.getElementById("pdl").onclick = ()=> exportTableCsv("prows", "points-transactions.csv");
-
-/* ===================== CIB POINTS REDEEM DIALOG ===================== */
+/* CIB Points dialog */
+let pCloser = null;
 const pdg = document.getElementById("pdg");
 const pmobile = document.getElementById("pmobile");
-const pwallet = document.getElementById("pwallet");
+const pverify = document.getElementById("pverify");
 const pamount = document.getElementById("pamount");
 const pgetcode = document.getElementById("pgetcode");
 const potp = document.getElementById("potp");
 const pconfirm = document.getElementById("pconfirm");
 const pmsg = document.getElementById("pmsg");
-let pTimerHandle = null;
+let pVerified = false, pCodeSent = false;
 
-function showPPane(n){
-  document.getElementById("ppane1").classList.toggle("on", n === 1);
-  document.getElementById("ppane2").classList.toggle("on", n === 2);
+// enables each button only when its step is ready
+function checkPSteps(){
+  const nid = current.pid === "nid";
+  const idOk = (nid ? /^\d{14}$/ : ["mobile","phone"].includes(current.pid) ? /^01\d{9}$/ : /^\w{4,}$/).test(pmobile.value.trim());
+  const amountOk = parseFloat(pamount.value.replace(/,/g,"")) > 0;
+  pverify.hidden = nid;
+  pverify.disabled = pVerified || !idOk;
+  $("pbal").hidden = !pVerified;
+  const open = nid ? idOk : pVerified;
+  pamount.disabled = !open;
+  pgetcode.disabled = !(open && amountOk) || pCodeSent;
+  pconfirm.disabled = !(pCodeSent && /^\d{6}$/.test(potp.value.trim()));
 }
 
-function checkPStep1(){
-  const ok = pmobile.value.trim().length >= 10 && pwallet.value.trim().length > 0 && pamount.value.trim().length > 0;
-  pgetcode.disabled = !ok;
-}
-
-function addPointsRow(txNumber, mobile, walletCode, amount){
-  const tbody = document.getElementById("prows");
-  const digits = mobile.replace(/\D/g,"");
-  const maskedMobile = "********" + digits.slice(-3);
-  const tr = document.createElement("tr");
-  tr.className = "new-row";
-  tr.innerHTML = `<td>${txNumber}</td><td>${walletCode}</td><td>${nowStamp()}</td><td>${maskedMobile}</td><td data-i18n="redeemed">${i18n.redeemed[lang]}</td><td>${amount} ${i18n.egp[lang]}</td>`;
-  tbody.prepend(tr);
-  updatePEmptyState();
-}
-
-function updatePEmptyState(){
-  const tbody = document.getElementById("prows");
-  const real = [...tbody.querySelectorAll("tr")].filter(tr=> tr.id !== "pemptyRow");
-  document.getElementById("pemptyRow").hidden = real.length > 0;
-}
-
-document.getElementById("popen").onclick = ()=>{
-  pmobile.value = "";
-  pwallet.value = "";
-  pamount.value = "";
+// a changed mobile or amount cancels the code already sent
+function cancelCode(){
+  pCodeSent = false;
   potp.value = "";
   pmsg.textContent = "";
-  showPPane(1);
-  checkPStep1();
-  pdg.showModal();
+}
+
+function resetPForm(){
+  pmobile.value = ""; pamount.value = "";
+  pVerified = false;
+  cancelCode();
+  checkPSteps();
+}
+
+$("open").onclick = ()=>{
+  if (current.type !== "points") return openVoucher();
+  clearTimeout(pCloser);
+  const key = idKeys[current.pid], label = document.querySelector('label[for="pmobile"] span');
+  label.dataset.i18n = key; label.textContent = t(key);
+  pmobile.maxLength = current.pid === "nid" ? 14 : ["mobile","phone"].includes(current.pid) ? 11 : 20;
+  pmobile.placeholder = "";
+  pdg.style.setProperty("--c", current.color);
+  resetPForm(); pdg.showModal();
 };
 document.querySelector("#pdg .x").onclick = ()=> pdg.close();
 
-pmobile.oninput = pwallet.oninput = pamount.oninput = checkPStep1;
-
-document.getElementById("preset").onclick = ()=>{
-  pmobile.value = "";
-  pwallet.value = "";
-  pamount.value = "";
-  checkPStep1();
-};
-
+pmobile.oninput = ()=>{ pVerified = false; pamount.value = ""; cancelCode(); checkPSteps(); };
+pverify.onclick = ()=>{ pVerified = true; checkPSteps(); pamount.focus(); };
+pamount.oninput = ()=>{ cancelCode(); checkPSteps(); };
 pgetcode.onclick = ()=>{
-  showPPane(2);
-  potp.value = "";
-  pconfirm.disabled = true;
-  if (pTimerHandle) clearInterval(pTimerHandle);
-  pTimerHandle = startCountdown(document.getElementById("ptimer"), 54);
+  pCodeSent = true;
+  pmsg.textContent = i18n.codeSent[lang];
+  checkPSteps();
+  potp.focus();
 };
-
-document.getElementById("pback").onclick = ()=> showPPane(1);
-
-potp.oninput = ()=>{ pconfirm.disabled = potp.value.trim().length < 4; };
+potp.oninput = checkPSteps;
 
 pconfirm.onclick = ()=>{
   const txNumber = "PWP-" + (100000 + Math.floor(Math.random()*899999));
-  addPointsRow(txNumber, pmobile.value.trim(), pwallet.value.trim(), pamount.value.trim());
+  addRow({id: txNumber, mobile: "********" + pmobile.value.trim().slice(-3), amount: pamount.value.trim()});
+  pCodeSent = false;
+  pconfirm.disabled = true;
   pmsg.textContent = i18n.redeemedMsg[lang];
-  setTimeout(()=> pdg.close(), 700);
+  pCloser = setTimeout(()=> pdg.close(), 700);
 };
 
 applyLang();
-updateEmptyState();
-updatePEmptyState();
