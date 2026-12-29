@@ -153,7 +153,24 @@ function el(tag, text, cls){
   if (cls) e.className = cls;
   return e;
 }
-function go(id){
+// every screen (and list page) is a history entry, so the browser Back button stays inside the site
+function record(replace){
+  const view = document.querySelector("section.on").id;
+  const state = {view, page: pages[view], pid: view === "program" ? current.id : null};
+  if (!replace && JSON.stringify(state) === JSON.stringify(history.state)) return;
+  const hash = view === "program" ? `#program/${current.id}` : pages[view] > 1 ? `#${view}/${pages[view]}` : `#${view}`;
+  history[replace ? "replaceState" : "pushState"](state, "", hash);
+}
+function restore(state){
+  $$("dialog[open]").forEach(d => d.close());
+  const p = state.view === "program" && programs.find(x => x.id === state.pid);
+  if (p) return showProgram(p);
+  if (state.page) { pages[state.view] = state.page; renderList(state.view); }
+  show(state.view);
+}
+window.onpopstate = e => restore(e.state || {view: "home"});
+function go(id){ show(id); record(); }
+function show(id){
   $$("section").forEach(s => s.classList.toggle("on", s.id === id));
   window.scrollTo(0,0);
 }
@@ -179,17 +196,13 @@ function renderPager(type, total){
     b.disabled = target < 1 || target > total;
     if (label) b.setAttribute("aria-label", label);
     if (text === String(page)) { b.className = "cur"; b.setAttribute("aria-current", "page"); }
-    b.onclick = () => { pages[type] = target; renderList(type); window.scrollTo(0,0); };
+    b.onclick = () => { pages[type] = target; renderList(type); record(); window.scrollTo(0,0); };
     return b;
   };
   nav.hidden = total < 2;
   nav.replaceChildren(btn("‹", page-1, "Previous page"), ...Array.from({length: total}, (_, i) => btn(String(i+1), i+1)), btn("›", page+1, "Next page"));
 }
-function openProgram(p){
-  $("loader").style.setProperty("--c", p.color);
-  $("loader").hidden = false;
-  setTimeout(() => { showProgram(p); $("loader").hidden = true; }, 1000);
-}
+function openProgram(p){ showProgram(p); record(); }
 function showProgram(p){
   current = p;
   $("program").style.setProperty("--c", p.color);
@@ -198,7 +211,7 @@ function showProgram(p){
   setLogo($("plogo"), p);
   clearFilter();
   renderProgram();
-  go("program");
+  show("program");
 }
 
 const day = d => d.toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
@@ -255,7 +268,7 @@ function applyLang(){
 }
 $$("#lang, .langbtn2").forEach(b => b.onclick = () => { lang = lang === "en" ? "ar" : "en"; applyLang(); });
 $$("[data-go]").forEach(e => e.onclick = () => go(e.dataset.go));
-$$(".search").forEach(s => s.oninput = () => { const type = s.closest("section").id; pages[type] = 1; renderList(type); });
+$$(".search").forEach(s => s.oninput = () => { const type = s.closest("section").id; pages[type] = 1; renderList(type); record(true); });
 
 /* filter and CSV */
 $("fb").onclick = () => $("fpanel").classList.toggle("show");
@@ -400,3 +413,4 @@ pconfirm.onclick = ()=>{
 };
 
 applyLang();
+if (history.state) restore(history.state); else record(true);
